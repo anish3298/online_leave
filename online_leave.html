@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Leave Application System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        .auth-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: none;
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            padding: 15px 20px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--dark-color);
+        }
+        
+        .status-pending {
+            background-color: var(--warning-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .status-approved {
+            background-color: var(--success-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .status-rejected {
+            background-color: var(--danger-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .user-type-selector {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+        
+        .user-type-selector button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .user-type-selector button.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .leave-card {
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .leave-card.pending {
+            border-left-color: var(--warning-color);
+        }
+        
+        .leave-card.approved {
+            border-left-color: var(--success-color);
+        }
+        
+        .leave-card.rejected {
+            border-left-color: var(--danger-color);
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stats-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Section -->
+    <div id="auth-section" class="auth-container">
+        <div class="text-center mb-4">
+            <h2><i class="fas fa-calendar-alt me-2"></i>Online Leave Application</h2>
+            <p class="text-muted">Manage your leave applications efficiently</p>
+        </div>
+        
+        <div class="user-type-selector">
+            <button id="user-btn" class="active">User</button>
+            <button id="admin-btn">Admin</button>
+        </div>
+        
+        <!-- Login Form -->
+        <div id="login-form">
+            <h4 class="text-center mb-4">Login to Your Account</h4>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="loginEmail" class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="loginEmail" required>
+                </div>
+                <div class="mb-3">
+                    <label for="loginPassword" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </div>
+            </form>
+            <div class="text-center mt-3">
+                <p>Don't have an account? <a href="#" id="show-register">Register</a></p>
+            </div>
+        </div>
+        
+        <!-- Registration Form -->
+        <div id="register-form" style="display: none;">
+            <h4 class="text-center mb-4">Create New Account</h4>
+            <form id="registerForm">
+                <div class="mb-3">
+                    <label for="regName" class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="regName" required>
+                </div>
+                <div class="mb-3">
+                    <label for="regEmail" class="form-label">Email Address</label>
+                    <input type="email" class="form-control" id="regEmail" required>
+                </div>
+                <div class="mb-3">
+                    <label for="regPassword" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="regPassword" required>
+                </div>
+                <div class="mb-3">
+                    <label for="regConfirmPassword" class="form-label">Confirm Password</label>
+                    <input type="password" class="form-control" id="regConfirmPassword" required>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">Register</button>
+                </div>
+            </form>
+            <div class="text-center mt-3">
+                <p>Already have an account? <a href="#" id="show-login">Login</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- User Dashboard -->
+    <div id="user-dashboard" class="dashboard-container" style="display: none;">
+        <div class="welcome-banner">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>Welcome, <span id="user-name">User</span>!</h3>
+                    <p>Manage your leave applications and track their status</p>
+                </div>
+                <button id="user-logout" class="btn btn-light"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <i class="fas fa-clock fa-2x text-warning"></i>
+                        <div class="stats-number" id="pending-leaves">0</div>
+                        <div class="stats-label">Pending Leaves</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                        <div class="stats-number" id="approved-leaves">0</div>
+                        <div class="stats-label">Approved Leaves</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <i class="fas fa-times-circle fa-2x text-danger"></i>
+                        <div class="stats-number" id="rejected-leaves">0</div>
+                        <div class="stats-label">Rejected Leaves</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Leave History</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="user-leave-list">
+                            <!-- Leave history will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Apply for Leave</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="leave-application-form">
+                            <div class="mb-3">
+                                <label for="leave-type" class="form-label">Leave Type</label>
+                                <select class="form-select" id="leave-type" required>
+                                    <option value="">Select Leave Type</option>
+                                    <option value="Sick Leave">Sick Leave</option>
+                                    <option value="Casual Leave">Casual Leave</option>
+                                    <option value="Earned Leave">Earned Leave</option>
+                                    <option value="Maternity Leave">Maternity Leave</option>
+                                    <option value="Paternity Leave">Paternity Leave</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="start-date" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="start-date" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="end-date" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="end-date" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="reason" class="form-label">Reason</label>
+                                <textarea class="form-control" id="reason" rows="3" required></textarea>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">Apply for Leave</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="dashboard-container" style="display: none;">
+        <div class="welcome-banner">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>Welcome, Admin!</h3>
+                    <p>Manage employee leave applications and approvals</p>
+                </div>
+                <button id="admin-logout" class="btn btn-light"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <i class="fas fa-users fa-2x text-primary"></i>
+                        <div class="stats-number" id="total-users">0</div>
+                        <div class="stats-label">Total Users</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <i class="fas fa-clock fa-2x text-warning"></i>
+                        <div class="stats-number" id="admin-pending-leaves">0</div>
+                        <div class="stats-label">Pending Leaves</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                        <div class="stats-number" id="admin-approved-leaves">0</div>
+                        <div class="stats-label">Approved Leaves</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <i class="fas fa-times-circle fa-2x text-danger"></i>
+                        <div class="stats-number" id="admin-rejected-leaves">0</div>
+                        <div class="stats-label">Rejected Leaves</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#pending-leaves-tab" data-bs-toggle="tab">Pending Leaves</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#all-leaves-tab" data-bs-toggle="tab">All Leaves</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#users-tab" data-bs-toggle="tab">Users</a>
+                    </li>
+                </ul> 
+            </div>
+            <div class="card-body">
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="pending-leaves-tab">
+                        <div id="admin-pending-leave-list">
+                            <!-- Pending leaves will be populated here -->
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="all-leaves-tab">
+                        <div id="admin-all-leave-list">
+                            <!-- All leaves will be populated here -->
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="users-tab">
+                        <div id="admin-user-list">
+                            <!-- Users will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Data storage (in a real app, this would be a database)
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let leaves = JSON.parse(localStorage.getItem('leaves')) || [];
+        let currentUser = null;
+        let isAdminMode = false;
+        
+        // DOM Elements
+        const authSection = document.getElementById('auth-section');
+        const userDashboard = document.getElementById('user-dashboard');
+        const adminDashboard = document.getElementById('admin-dashboard');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const showRegisterLink = document.getElementById('show-register');
+        const showLoginLink = document.getElementById('show-login');
+        const userBtn = document.getElementById('user-btn');
+        const adminBtn = document.getElementById('admin-btn');
+        const loginFormElement = document.getElementById('loginForm');
+        const registerFormElement = document.getElementById('registerForm');
+        const userLogoutBtn = document.getElementById('user-logout');
+        const adminLogoutBtn = document.getElementById('admin-logout');
+        const leaveApplicationForm = document.getElementById('leave-application-form');
+        
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', initApp);
+        showRegisterLink.addEventListener('click', showRegister);
+        showLoginLink.addEventListener('click', showLogin);
+        userBtn.addEventListener('click', () => switchUserType('user'));
+        adminBtn.addEventListener('click', () => switchUserType('admin'));
+        loginFormElement.addEventListener('submit', handleLogin);
+        registerFormElement.addEventListener('submit', handleRegister);
+        userLogoutBtn.addEventListener('click', handleLogout);
+        adminLogoutBtn.addEventListener('click', handleLogout);
+        leaveApplicationForm.addEventListener('submit', handleLeaveApplication);
+        
+        // Initialize the application
+        function initApp() {
+            // Check if user is already logged in
+            const loggedInUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (loggedInUser) {
+                currentUser = loggedInUser;
+                isAdminMode = currentUser.email === 'anish@gmail.com';
+                showDashboard();
+            }
+            
+            // Create default admin user if not exists
+            if (!users.find(user => user.email === 'anish@gmail.com')) {
+                users.push({
+                    id: generateId(),
+                    name: 'Admin User',
+                    email: 'anish@gmail.com',
+                    password: 'anish123',
+                    isAdmin: true
+                });
+                saveUsers();
+            }
+        }
+        
+        // Switch between user and admin mode
+        function switchUserType(type) {
+            if (type === 'user') {
+                userBtn.classList.add('active');
+                adminBtn.classList.remove('active');
+                isAdminMode = false;
+            } else {
+                userBtn.classList.remove('active');
+                adminBtn.classList.add('active');
+                isAdminMode = true;
+            }
+        }
+        
+        // Show registration form
+        function showRegister(e) {
+            e.preventDefault();
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+        }
+        
+        // Show login form
+        function showLogin(e) {
+            e.preventDefault();
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'block';
+        }
+        
+        // Handle user registration
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+            
+            // Check if user already exists
+            if (users.find(user => user.email === email)) {
+                alert('User with this email already exists!');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: generateId(),
+                name,
+                email,
+                password,
+                isAdmin: isAdminMode && email === 'anish@gamil.com'
+            };
+            
+            users.push(newUser);
+            saveUsers();
+            
+            alert('Registration successful! Please login.');
+            showLogin(e);
+        }
+        
+        // Handle user login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Find user
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (!user) {
+                alert('Invalid email or password!');
+                return;
+            }
+            
+            // Check if trying to login as admin with non-admin account
+            if (isAdminMode && !user.isAdmin) {
+                alert('You are not authorized to login as admin!');
+                return;
+            }
+            
+            // Set current user
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            showDashboard();
+        }
+        
+        // Show appropriate dashboard
+        function showDashboard() {
+            authSection.style.display = 'none';
+            
+            if (currentUser.isAdmin) {
+                userDashboard.style.display = 'none';
+                adminDashboard.style.display = 'block';
+                loadAdminDashboard();
+            } else {
+                adminDashboard.style.display = 'none';
+                userDashboard.style.display = 'block';
+                loadUserDashboard();
+            }
+        }
+        
+        // Load user dashboard
+        function loadUserDashboard() {
+            // Set user name
+            document.getElementById('user-name').textContent = currentUser.name;
+            
+            // Load user's leaves
+            const userLeaves = leaves.filter(leave => leave.userId === currentUser.id);
+            const pendingLeaves = userLeaves.filter(leave => leave.status === 'pending');
+            const approvedLeaves = userLeaves.filter(leave => leave.status === 'approved');
+            const rejectedLeaves = userLeaves.filter(leave => leave.status === 'rejected');
+            
+            // Update stats
+            document.getElementById('pending-leaves').textContent = pendingLeaves.length;
+            document.getElementById('approved-leaves').textContent = approvedLeaves.length;
+            document.getElementById('rejected-leaves').textContent = rejectedLeaves.length;
+            
+            // Display leave history
+            const leaveListContainer = document.getElementById('user-leave-list');
+            leaveListContainer.innerHTML = '';
+            
+            if (userLeaves.length === 0) {
+                leaveListContainer.innerHTML = '<p class="text-center text-muted">No leave applications found.</p>';
+            } else {
+                userLeaves.sort((a, b) => new Date(b.applicationDate) - new Date(a.applicationDate));
+                
+                userLeaves.forEach(leave => {
+                    const leaveCard = document.createElement('div');
+                    leaveCard.className = `card mb-3 leave-card ${leave.status}`;
+                    
+                    const statusClass = leave.status === 'pending' ? 'status-pending' : 
+                                      leave.status === 'approved' ? 'status-approved' : 'status-rejected';
+                    
+                    leaveCard.innerHTML = `
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="card-title">${leave.type}</h5>
+                                    <p class="card-text">${leave.reason}</p>
+                                    <p class="card-text"><small class="text-muted">From: ${formatDate(leave.startDate)} To: ${formatDate(leave.endDate)}</small></p>
+                                </div>
+                                <span class="${statusClass}">${leave.status.charAt(0).toUpperCase() + leave.status.slice(1)}</span>
+                            </div>
+                            <p class="card-text"><small class="text-muted">Applied on: ${formatDate(leave.applicationDate)}</small></p>
+                        </div>
+                    `;
+                    
+                    leaveListContainer.appendChild(leaveCard);
+                });
+            }
+        }
+        
+        // Load admin dashboard
+        function loadAdminDashboard() {
+            // Update stats
+            document.getElementById('total-users').textContent = users.filter(u => !u.isAdmin).length;
+            
+            const pendingLeaves = leaves.filter(leave => leave.status === 'pending');
+            const approvedLeaves = leaves.filter(leave => leave.status === 'approved');
+            const rejectedLeaves = leaves.filter(leave => leave.status === 'rejected');
+            
+            document.getElementById('admin-pending-leaves').textContent = pendingLeaves.length;
+            document.getElementById('admin-approved-leaves').textContent = approvedLeaves.length;
+            document.getElementById('admin-rejected-leaves').textContent = rejectedLeaves.length;
+            
+            // Load pending leaves
+            const pendingLeavesContainer = document.getElementById('admin-pending-leave-list');
+            pendingLeavesContainer.innerHTML = '';
+            
+            if (pendingLeaves.length === 0) {
+                pendingLeavesContainer.innerHTML = '<p class="text-center text-muted">No pending leave applications.</p>';
+            } else {
+                pendingLeaves.forEach(leave => {
+                    const user = users.find(u => u.id === leave.userId);
+                    const leaveCard = document.createElement('div');
+                    leaveCard.className = 'card mb-3 leave-card pending';
+                    
+                    leaveCard.innerHTML = `
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="card-title">${user.name} - ${leave.type}</h5>
+                                    <p class="card-text">${leave.reason}</p>
+                                    <p class="card-text"><small class="text-muted">From: ${formatDate(leave.startDate)} To: ${formatDate(leave.endDate)}</small></p>
+                                </div>
+                                <span class="status-pending">Pending</span>
+                            </div>
+                            <p class="card-text"><small class="text-muted">Applied on: ${formatDate(leave.applicationDate)}</small></p>
+                            <div class="action-buttons">
+                                <button class="btn btn-success btn-sm approve-btn" data-id="${leave.id}">Approve</button>
+                                <button class="btn btn-danger btn-sm reject-btn" data-id="${leave.id}">Reject</button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    pendingLeavesContainer.appendChild(leaveCard);
+                });
+                
+                // Add event listeners to action buttons
+                document.querySelectorAll('.approve-btn').forEach(btn => {
+                    btn.addEventListener('click', () => handleLeaveAction(btn.dataset.id, 'approved'));
+                });
+                
+                document.querySelectorAll('.reject-btn').forEach(btn => {
+                    btn.addEventListener('click', () => handleLeaveAction(btn.dataset.id, 'rejected'));
+                });
+            }
+            
+            // Load all leaves
+            const allLeavesContainer = document.getElementById('admin-all-leave-list');
+            allLeavesContainer.innerHTML = '';
+            
+            if (leaves.length === 0) {
+                allLeavesContainer.innerHTML = '<p class="text-center text-muted">No leave applications found.</p>';
+            } else {
+                leaves.sort((a, b) => new Date(b.applicationDate) - new Date(a.applicationDate));
+                
+                leaves.forEach(leave => {
+                    const user = users.find(u => u.id === leave.userId);
+                    const statusClass = leave.status === 'pending' ? 'status-pending' : 
+                                      leave.status === 'approved' ? 'status-approved' : 'status-rejected';
+                    
+                    const leaveCard = document.createElement('div');
+                    leaveCard.className = `card mb-3 leave-card ${leave.status}`;
+                    
+                    leaveCard.innerHTML = `
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="card-title">${user.name} - ${leave.type}</h5>
+                                    <p class="card-text">${leave.reason}</p>
+                                    <p class="card-text"><small class="text-muted">From: ${formatDate(leave.startDate)} To: ${formatDate(leave.endDate)}</small></p>
+                                </div>
+                                <span class="${statusClass}">${leave.status.charAt(0).toUpperCase() + leave.status.slice(1)}</span>
+                            </div>
+                            <p class="card-text"><small class="text-muted">Applied on: ${formatDate(leave.applicationDate)}</small></p>
+                            ${leave.status !== 'pending' ? `<p class="card-text"><small class="text-muted">Processed on: ${formatDate(leave.processedDate)}</small></p>` : ''}
+                        </div>
+                    `;
+                    
+                    allLeavesContainer.appendChild(leaveCard);
+                });
+            }
+            
+            // Load users
+            const usersContainer = document.getElementById('admin-user-list');
+            usersContainer.innerHTML = '';
+            
+            const regularUsers = users.filter(u => !u.isAdmin);
+            
+            if (regularUsers.length === 0) {
+                usersContainer.innerHTML = '<p class="text-center text-muted">No users found.</p>';
+            } else {
+                regularUsers.forEach(user => {
+                    const userLeaves = leaves.filter(leave => leave.userId === user.id);
+                    const userCard = document.createElement('div');
+                    userCard.className = 'card mb-3';
+                    
+                    userCard.innerHTML = `
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="card-title">${user.name}</h5>
+                                    <p class="card-text">${user.email}</p>
+                                    <p class="card-text"><small class="text-muted">Total Leaves: ${userLeaves.length}</small></p>
+                                </div>
+                                <div>
+                                    <span class="badge bg-primary">User</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    usersContainer.appendChild(userCard);
+                });
+            }
+        }
+        
+        // Handle leave application
+        function handleLeaveApplication(e) {
+            e.preventDefault();
+            
+            const type = document.getElementById('leave-type').value;
+            const startDate = document.getElementById('start-date').value;
+            const endDate = document.getElementById('end-date').value;
+            const reason = document.getElementById('reason').value;
+            
+            // Validate dates
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('End date cannot be before start date!');
+                return;
+            }
+            
+            // Create new leave application
+            const newLeave = {
+                id: generateId(),
+                userId: currentUser.id,
+                type,
+                startDate,
+                endDate,
+                reason,
+                applicationDate: new Date().toISOString().split('T')[0],
+                status: 'pending'
+            };
+            
+            leaves.push(newLeave);
+            saveLeaves();
+            
+            alert('Leave application submitted successfully!');
+            leaveApplicationForm.reset();
+            loadUserDashboard();
+        }
+        
+        // Handle leave approval/rejection
+        function handleLeaveAction(leaveId, action) {
+            const leaveIndex = leaves.findIndex(leave => leave.id === leaveId);
+            
+            if (leaveIndex !== -1) {
+                leaves[leaveIndex].status = action;
+                leaves[leaveIndex].processedDate = new Date().toISOString().split('T')[0];
+                saveLeaves();
+                loadAdminDashboard();
+            }
+        }
+        
+        // Handle logout
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            
+            userDashboard.style.display = 'none';
+            adminDashboard.style.display = 'none';
+            authSection.style.display = 'block';
+            
+            // Reset forms
+            loginFormElement.reset();
+            registerFormElement.reset();
+            leaveApplicationForm.reset();
+            
+            // Show login form by default
+            showLogin({ preventDefault: () => {} });
+        }
+        
+        // Utility functions
+        function generateId() {
+            return '_' + Math.random().toString(36).substr(2, 9);
+        }
+        
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+        
+        function saveUsers() {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+        
+        function saveLeaves() {
+            localStorage.setItem('leaves', JSON.stringify(leaves));
+        }
+    </script>
+</body>
+</html>
